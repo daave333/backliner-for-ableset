@@ -99,29 +99,37 @@ let win = null;
 const QRCode = require('qrcode');
 async function page() {
   const list = addresses();
-  const qrs = await Promise.all(list.map(a => QRCode.toString(a.url, { type: 'svg', margin: 2, color: { dark: '#0d0d0f', light: '#ffffff' } }).catch(() => '')));
-  const urls = list.map((a, i) => `<div class="url"><div class="qr">${qrs[i]}</div><div><b>${a.url}</b><span>${a.name}</span></div></div>`).join('')
+  const qrs = await Promise.all(list.map(a => QRCode.toString(a.url, { type: 'svg', margin: 2, color: { dark: '#0a0a0a', light: '#ffffff' } }).catch(() => '')));
+  const urls = list.map((a, i) => `<div class="url"><div class="qr">${qrs[i]}</div><div><span class="lbl">${a.name}</span><b>${a.url}</b></div></div>`).join('')
     || '<p>Kein Netzwerk gefunden – WLAN/LAN prüfen.</p>';
   const err = serverError ? `<p class="err">Fehler: ${String(serverError.message).replace(/</g, '&lt;')}${serverError.code === 'EADDRINUSE' ? ` – Port ${HTTP_PORT} ist schon belegt (läuft die App doppelt?)` : ''}</p>` : '';
+  // RigLab CI: Tiefschwarz, 1px-Linien, eckig, Helvetica Neue, Mint nur als LED
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-    body{background:#0d0d0f;color:#ececf0;font:15px -apple-system,sans-serif;padding:22px;margin:0;-webkit-user-select:text}
-    h2{color:#3ad37a;margin:0 0 4px} p{color:#8a8a96;margin:6px 0}
-    .url{display:flex;gap:16px;align-items:center;background:#17171b;border:1px solid #2e2e36;border-radius:10px;padding:12px 14px;margin:10px 0}
-    .url b{display:block;font-size:22px;color:#3ad37a} .url span{color:#8a8a96;font-size:12px}
-    .qr{width:150px;height:150px;flex:none;border-radius:8px;overflow:hidden;background:#fff} .qr svg{width:100%;height:100%;display:block}
-    .err{color:#e5383b}
+    body{background:#0a0a0a;color:#fff;font:14px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:20px 22px;margin:0;-webkit-user-select:text;-webkit-font-smoothing:antialiased}
+    .head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #1f1f1f;margin-bottom:16px}
+    .wm{display:flex;align-items:center;gap:7px;font-size:17px;letter-spacing:1.5px}.wm .br{font-weight:200;font-size:20px;letter-spacing:0}
+    .led{width:7px;height:7px;border-radius:50%;background:#00f795;box-shadow:0 0 6px #00f795,0 0 14px #00f795;display:inline-block}
+    .prod{font-size:11px;font-weight:300;letter-spacing:3px;color:#bdbdbd}
+    .lbl{display:block;font-size:10px;letter-spacing:2.2px;text-transform:uppercase;color:#7e7e7e;margin-bottom:6px}
+    h2{font-size:22px;font-weight:700;letter-spacing:-.4px;margin:0}h2 span{font-weight:200}
+    p{color:#9a9a9a;margin:8px 0;line-height:1.45}
+    .url{display:flex;gap:18px;align-items:center;background:#111;border:1px solid #2a2a2a;padding:14px;margin:12px 0}
+    .url b{display:block;font-size:21px;font-weight:700;letter-spacing:-.3px}
+    .qr{width:140px;height:140px;flex:none;background:#fff}.qr svg{width:100%;height:100%;display:block}
+    .err{color:#ff3b3f}.foot{font-size:10px;letter-spacing:1.8px;color:#7e7e7e;text-transform:uppercase;border-top:1px solid #1f1f1f;padding-top:12px;margin-top:16px;display:flex;justify-content:space-between}
   </style></head><body>
-    <h2>Backliner for AbleSet läuft</h2>
-    <p>QR-Code mit der iPad-Kamera scannen oder die Adresse in Safari öffnen (gleiches Netzwerk):</p>${urls}${err}
-    <p>Das Fenster kann zu – Backliner läuft oben in der Menüleiste weiter (Plektrum-Symbol).</p>
-    <p style="font-size:12px">Version ${app.getVersion()}${update.state === 'available' ? ` · <span style="color:#3ad37a">Update ${update.info.latest} verfügbar – im Menüleisten-Symbol installieren</span>` : ''}</p>
+    <div class="head"><div class="wm"><span class="br">[</span><span><span style="font-weight:300">RIG</span><span style="font-weight:400">L</span><span style="font-weight:700">AB</span></span><span class="led"></span><span class="br">]</span></div><span class="prod">BACKLINER</span></div>
+    <h2>iPads verbinden. <span>Läuft.</span></h2>
+    <p>QR-Code mit der iPad-Kamera scannen oder die Adresse in Safari öffnen (gleiches Netzwerk).</p>${urls}${err}
+    <p>Das Fenster kann zu – Backliner läuft oben in der Menüleiste weiter.</p>
+    <div class="foot"><span>Version ${app.getVersion()}</span>${update.state === 'available' ? `<span style="color:#fff">Update ${update.info.latest} verfügbar – im Menüleisten-Symbol</span>` : '<span>Backliner for AbleSet</span>'}</div>
   </body></html>`;
 }
 async function showWindow() {
   const html = 'data:text/html;charset=utf-8,' + encodeURIComponent(await page());
   if (win) { win.loadURL(html); win.show(); win.focus(); return; }
   const n = Math.max(1, addresses().length);
-  win = new BrowserWindow({ width: 560, height: Math.min(900, 230 + n * 186), backgroundColor: '#0d0d0f', title: 'Backliner for AbleSet', resizable: true, show: false });
+  win = new BrowserWindow({ width: 560, height: Math.min(900, 290 + n * 172), backgroundColor: '#0a0a0a', title: 'Backliner for AbleSet', resizable: true, show: false });
   win.loadURL(html);
   win.once('ready-to-show', () => { win.show(); win.focus(); });
   win.on('closed', () => { win = null; });

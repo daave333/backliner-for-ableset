@@ -216,7 +216,8 @@ const isEditing = () => !!document.activeElement?.closest?.('#settings, #editor'
 
 function renderStatus() {
   $('offline').style.display = online ? 'none' : 'block';
-  $('dot').className = 'dot' + (online && S.live.connected ? ' on' : '');
+  $('dot').className = 'led' + (!online ? ' off' : S.live.connected ? '' : ' idle');
+  $('dotLabel').textContent = !online ? 'Offline' : S.live.connected ? 'AbleSet' : 'Kein AbleSet';
   $('dot').title = !online ? 'Server nicht erreichbar' : S.live.connected ? 'Mit AbleSet verbunden' : 'Keine Daten von AbleSet';
   const ch = S.live.changed || [];
   $('changed').style.display = ch.length ? 'block' : 'none';
@@ -248,11 +249,11 @@ function slotHtml(m, song, title, highlight, state) {
     const { st } = inSongState(j, song, c);
     return `<div class="insong ${st}">⇄ ab „${esc(secName(song, c))}“: ${esc(describe(m, c))}</div>`;
   }).join('');
-  return `<div class="slot${highlight ? ' change' : ''}" style="border-color:${esc(i?.color || '#555')}">
+  return `<div class="slot${highlight ? ' change' : ''}" style="border-left-color:${esc(i?.color || '#555')}">
     <div class="label">${esc(title)} · ${esc(song)}</div>
     <b>${esc(i?.name || '—')}</b> · ${esc(a.tuning || 'Standard')} · Capo ${esc(a.capo || '–')}
     ${b ? `<div class="label">Backup: ${esc(b.name)}</div>` : ''}
-    ${(base.notes || []).filter(n => norm(n)).map(n => `<div>📝 ${esc(n)}</div>`).join('')}
+    ${(base.notes || []).filter(n => norm(n)).map(n => `<div><span class="note-tag">NOTIZ</span>${esc(n)}</div>`).join('')}
     ${inSong}
   </div>`;
 }
@@ -326,10 +327,10 @@ function renderLive() {
   const banner = $('banner');
   // Im Editor/den Einstellungen würde das Banner Eingabefelder verdecken – dort nur ein Punkt im Live-Button
   const liveBtn = document.querySelector('header [data-tab=live]');
-  liveBtn.textContent = (tab !== 'live' && alerts.go.length) ? '🔴 Live' : (tab !== 'live' && alerts.prep.length) ? '🟡 Live' : 'Live';
+  liveBtn.innerHTML = (tab !== 'live' && alerts.go.length) ? '<span class="led alert"></span> Live' : (tab !== 'live' && alerts.prep.length) ? '<span class="led warn"></span> Live' : 'Live';
   if (tab !== 'live') { banner.className = ''; banner.textContent = ''; }
-  else if (alerts.go.length) { banner.className = 'go'; banner.textContent = '🔴 ' + alerts.go.join('  ·  '); }
-  else if (alerts.prep.length) { banner.className = 'prep'; banner.textContent = '🟡 ' + alerts.prep.join('  ·  '); }
+  else if (alerts.go.length) { banner.className = 'go'; banner.textContent = alerts.go.join('  ·  '); }
+  else if (alerts.prep.length) { banner.className = 'prep'; banner.textContent = alerts.prep.join('  ·  '); }
   else { banner.className = ''; banner.textContent = ''; }
 }
 
@@ -394,8 +395,8 @@ function renderSettings() {
   </div>
   <div class="card">
     <h2>Meine Hinweise</h2>
-    <div class="row">🟡 Vorbereiten <input type="number" min="0" max="10" inputmode="numeric" data-f="prepSongs" value="${me.prepSongs}" style="width:4em"> Song(s) vorher</div>
-    <div class="row">🔴 „Gleich geht’s los“ <input type="number" min="0" max="600" inputmode="numeric" data-f="goSeconds" value="${me.goSeconds}" style="width:5em"> Sekunden vor Songende</div>
+    <div class="row"><span class="led warn"></span> Vorbereiten <input type="number" min="0" max="10" inputmode="numeric" data-f="prepSongs" value="${me.prepSongs}" style="width:4em"> Song(s) vorher</div>
+    <div class="row"><span class="led alert"></span> „Gleich geht’s los“ <input type="number" min="0" max="600" inputmode="numeric" data-f="goSeconds" value="${me.goSeconds}" style="width:5em"> Sekunden vor Songende</div>
     <div class="label">Einzelne Songs können im Editor eigene Zeiten bekommen.</div>
   </div>
   <div class="card">
@@ -409,9 +410,9 @@ function renderSettings() {
   <div class="card">
     <h2>Weiteres iPad verbinden</h2>
     <div class="row" style="align-items:flex-start;gap:1em">
-      <img src="qr.svg" alt="QR-Code" style="width:180px;height:180px;border-radius:10px;background:#fff">
+      <img src="qr.svg" alt="QR-Code" style="width:180px;height:180px;background:#fff">
       <div><div class="label">Mit der Kamera des anderen iPads scannen – öffnet diese Oberfläche direkt.</div>
-        <div id="shareUrl" style="margin-top:.4em;color:var(--accent);font-weight:700">${esc(shareUrlCache || location.origin)}</div></div>
+        <div id="shareUrl" style="margin-top:.4em;color:var(--white);font-weight:700;font-size:1.2em">${esc(shareUrlCache || location.origin)}</div></div>
     </div>
   </div>
   <div class="card">
@@ -477,7 +478,7 @@ function renderEditor() {
     const o = sd.override || {};
     const pos = live.indexOf(s);
     return `<div class="song-card">
-      <h3><span>${pos >= 0 ? `${pos + 1}. ` : '<span class="label">(nicht in Setlist)</span> '}${esc(s)} ${changed.has(s) ? '<span class="changed">⚠️ prüfen</span>' : ''}</span>
+      <h3><span>${pos >= 0 ? `${pos + 1}. ` : '<span class="label">(nicht in Setlist)</span> '}${esc(s)} ${changed.has(s) ? '<span class="changed">PRÜFEN</span>' : ''}</span>
         <span class="label">Eigene Zeiten:
           <input type="number" min="0" max="10" inputmode="numeric" style="width:4em" data-f="ovPrep" data-si="${si}" value="${o.prepSongs ?? ''}" placeholder="${me.prepSongs}"> Songs
           <input type="number" min="0" max="600" inputmode="numeric" style="width:5em" data-f="ovGo" data-si="${si}" value="${o.goSeconds ?? ''}" placeholder="${me.goSeconds}"> Sek.
@@ -498,14 +499,14 @@ function renderEditor() {
         };
         const changes = (a.changes || []).map((c, ci) => {
           const ci_ = `${d} data-ci="${ci}"`, ic = instOf(m, c.inst);
-          return `<div class="ichg" style="border-color:${esc(ic?.color || '#555')}">
+          return `<div class="ichg" style="border-left-color:${esc(ic?.color || '#555')}">
             <div class="row"><b class="label">⇄ Wechsel ab</b> <select data-f="cAt" ${ci_}>${secOpts(c)}</select>
               <button class="danger" data-act="delChange" ${ci_}>✕</button></div>
             <div class="row"><select data-f="cInst" ${ci_}>${opts(c.inst)}</select></div>
             <div class="row">${tuningSelect('cTuning', c.tuning, ci_)} Capo <select data-f="cCapo" ${ci_}>${capo(c.capo)}</select></div>
           </div>`;
         }).join('');
-        return `<div class="assign" style="border-color:${esc(i?.color || '#555')}">
+        return `<div class="assign" style="border-left-color:${esc(i?.color || '#555')}">
           <b>${esc(m.name)}</b>
           <div class="row"><select data-f="inst" ${d}>${opts(a.inst)}</select></div>
           <div class="row">${tuningSelect('tuning', a.tuning, d)} Capo <select data-f="capo" ${d}>${capo(a.capo)}</select></div>
@@ -577,7 +578,7 @@ document.addEventListener('click', e => {
     case 'delMusician':
       if (!confirm(`„${p.musicians[mi].name}“ mit allen Instrumenten löschen?`)) return;
       p.musicians.splice(mi, 1); break;
-    case 'addInst': p.musicians[mi].instruments.push({ id: uid(), name: 'Neues Instrument', color: '#3ad37a' }); break;
+    case 'addInst': p.musicians[mi].instruments.push({ id: uid(), name: 'Neues Instrument', color: '#9a9a9a' }); break;
     case 'delInst':
       if (!confirm(`„${p.musicians[mi].instruments[ii].name}“ löschen?`)) return;
       p.musicians[mi].instruments.splice(ii, 1); break;

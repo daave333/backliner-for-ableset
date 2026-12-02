@@ -56,7 +56,7 @@ function renderList() {
       if (part && part !== lastPart) out += `<div class="lrow heading${passed}">${esc(part)}</div>`;
       if (part) lastPart = part;
       // Notizen aus AbleSet (z. B. "Ansage", "Pause")
-      out += notesBetween(j).map(n => `<div class="lrow anote${passed}">🗒 ${esc(n)}</div>`).join('');
+      out += notesBetween(j).map(n => `<div class="lrow anote${passed}">${esc(n)}</div>`).join('');
       // Wechsel-Event vor diesem Song
       if (j > 0) {
         const prev = setlist[j - 1];
@@ -76,8 +76,8 @@ function renderList() {
         // beim laufenden Song die Ausstattung des aktuellen Abschnitts zeigen
         const base = assignOf(song, m.id), a = j === activeIndex ? nowOf(song, m.id) : base;
         const i = instOf(m, a.inst), b = instOf(m, base.backup);
-        const notes = (base.notes || []).filter(n => norm(n)).map(n => `<div class="note">📝 ${esc(n)}</div>`).join('');
-        return `<div class="chip" style="border-color:${esc(i?.color || '#555')}"><span class="who">${esc(m.name)}</span> ${shortGear(m, a)}${b ? ` <span class="label">· Backup ${esc(b.name)}</span>` : ''}${notes}</div>`;
+        const notes = (base.notes || []).filter(n => norm(n)).map(n => `<div class="note"><span class="note-tag">NOTIZ</span>${esc(n)}</div>`).join('');
+        return `<div class="chip" style="border-left-color:${esc(i?.color || '#555')}"><span class="who">${esc(m.name)}</span> ${shortGear(m, a)}${b ? ` <span class="label">· Backup ${esc(b.name)}</span>` : ''}${notes}</div>`;
       }).join('');
       // Wechsel innerhalb des Songs, nach Abschnitt sortiert
       const inSong = mine.flatMap(m => realChanges(song, m.id).map(x => ({ m, ...x }))).sort((x, y) => x.c.at - y.c.at).map(({ m, c, from }) => {
@@ -98,7 +98,7 @@ function renderList() {
     }).join('');
     // Notizen nach dem letzten Song (z. B. "Ende")
     const lastNotes = metaFor(setlist[setlist.length - 1], setlist.length - 1)?.after || [];
-    html += lastNotes.map(n => `<div class="lrow anote">🗒 ${esc(n)}</div>`).join('');
+    html += lastNotes.map(n => `<div class="lrow anote">${esc(n)}</div>`).join('');
   }
   // DOM nur anfassen, wenn sich wirklich etwas geändert hat (Countdown läuft separat)
   if (html !== LIST.html) { el.innerHTML = html; LIST.html = html; }

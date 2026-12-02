@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- iPad/Browser: randabfallend, iOS rundet selbst ab -->
+  <defs>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="56"/></filter>
+    <path id="pick" d="M512 232 C676 232 792 270 792 378 C792 532 624 746 512 836 C400 746 232 532 232 378 C232 270 348 232 512 232 Z"/>
+  </defs>
+  <rect width="1024" height="1024" fill="#0a0a0a"/>
+  <g transform="translate(512 512) scale(1.24) translate(-512 -512)">
+    <rect x="220" y="219" width="584" height="3" fill="#1f1f1f"/>
+    <rect x="220" y="802" width="584" height="3" fill="#1f1f1f"/>
+    <g fill="#ffffff">
+      <rect x="262" y="330" width="30" height="364"/><rect x="262" y="330" width="86" height="30"/><rect x="262" y="664" width="86" height="30"/>
+      <rect x="732" y="330" width="30" height="364"/><rect x="676" y="330" width="86" height="30"/><rect x="676" y="664" width="86" height="30"/>
+    </g>
+    <g transform="translate(512 506) scale(0.4) translate(-512 -534)">
+      <use href="#pick" fill="#00f795" fill-opacity="0.55" filter="url(#glow)"/>
+      <use href="#pick" fill="#00f795"/>
+    </g>
+  </g>
+</svg>

@@ -7,3 +7,4 @@ projects.json
 app-settings.json
 *.tmp
 .DS_Store
+public/_v/

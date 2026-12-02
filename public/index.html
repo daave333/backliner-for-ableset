@@ -95,7 +95,7 @@ body.portrait #cols{grid-template-columns:1fr}
 .assign .note{width:100%;margin-top:.3em}
 .empty{color:var(--muted);padding:1em}
 /* Listenansicht */
-#live #now{position:sticky;z-index:4;background:var(--black)}
+#live #now{position:sticky;z-index:4;background:var(--black);box-shadow:0 -3px 0 var(--black)}  /* deckt Subpixel-Lücke unter der Kopfzeile ab */
 #list{padding:.6em .8em 75vh}
 .lrow{margin:6px 0;transition:opacity .3s}
 .lrow.song{background:var(--surface);border:1px solid var(--line-strong);padding:.6em .8em}
